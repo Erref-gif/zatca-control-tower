@@ -32,21 +32,21 @@
               <strong>شركة الرياض للتجارة</strong>
               <span dir="ltr" style="background:#16a34a;color:#fff;padding:2px 10px;border-radius:999px;font-weight:700;font-size:13px;white-space:nowrap;">95 / 100</span>
             </div>
-            <div style="font-size:12px;color:#86efac;margin-top:6px;">أخضر — مستقر، لا يحتاج تدخل</div>
+            <div style="font-size:12px;color:#86efac;margin-top:6px;">حالة ممتازة — مستقر، لا يحتاج تدخل</div>
           </div>
           <div style="background:#111827;border:1px solid #eab308;border-radius:12px;padding:12px;">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
               <strong>شركة جدة للخدمات</strong>
               <span dir="ltr" style="background:#eab308;color:#0f172a;padding:2px 10px;border-radius:999px;font-weight:700;font-size:13px;white-space:nowrap;">64 / 100</span>
             </div>
-            <div style="font-size:12px;color:#fde047;margin-top:6px;">أصفر — فاتورة واحدة مرفوضة، CSID بعد 20 يوم</div>
+            <div style="font-size:12px;color:#fde047;margin-top:6px;">يحتاج متابعة — فاتورة واحدة مرفوضة، CSID بعد 20 يوم</div>
           </div>
           <div style="background:#111827;border:1px solid #ef4444;border-radius:12px;padding:12px;">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
               <strong>شركة الدمام للمقاولات</strong>
               <span dir="ltr" style="background:#ef4444;color:#fff;padding:2px 10px;border-radius:999px;font-weight:700;font-size:13px;white-space:nowrap;">32 / 100</span>
             </div>
-            <div style="font-size:12px;color:#fca5a5;margin-top:6px;">أحمر — 3 فواتير مرفوضة، CSID بعد 8 أيام، تدخل الآن</div>
+            <div style="font-size:12px;color:#fca5a5;margin-top:6px;">حالة حرجة — 3 فواتير مرفوضة، CSID بعد 8 أيام، تدخل الآن</div>
           </div>
         </div>
       </div>
