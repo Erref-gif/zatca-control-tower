@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZATCA Control Tower for Odoo | عرض تفاعلي</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.6; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+
+    /* Top Demo Banner */
+    .demo-banner {
+      background: rgba(59, 130, 246, 0.15);
+      border-bottom: 1px solid rgba(59, 130, 246, 0.4);
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.9rem;
+    }
+    .badge-demo {
+      background: var(--primary);
+      color: #fff;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.78rem;
+      margin-left: 8px;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin: 20px 0 24px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand h1 { margin: 0; font-size: 1.45rem; }
+    .brand p { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+    .controls { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    select, button, input {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+    }
+    button.btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.btn-primary:hover { background: var(--primary-hover); }
+    button.btn-sm { padding: 5px 10px; font-size: 0.82rem; cursor: pointer; }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .kpi-title { color: var(--muted); font-size: 0.88rem; margin-bottom: 8px; }
+    .kpi-value { font-size: 1.85rem; font-weight: 700; }
+    .kpi-sub { font-size: 0.82rem; color: var(--muted); margin-top: 6px; }
+    .text-success { color: var(--success); }
+    .text-warning { color: var(--warning); }
+    .text-danger { color: var(--danger); }
+
+    /* Main Layout */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 900px) { .main-grid { grid-template-columns: 1fr; } }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .section-header h2 { margin: 0; font-size: 1.1rem; }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: right; padding: 12px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 0.82rem; }
+    tr:hover { background: rgba(255, 255, 255, 0.02); }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .pill-danger { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+    .pill-warning { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+    .pill-success { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
+    .pill-info { background: rgba(59, 130, 246, 0.18); color: #93c5fd; }
+
+    /* CSID List */
+    .cert-item {
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 10px;
+      background: var(--surface-2);
+    }
+    .cert-top { display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 4px; }
+    .cert-meta { font-size: 0.83rem; color: var(--muted); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.72);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; max-width: 500px; width: 100%; padding: 22px;
+    }
+    .modal h3 { margin-top: 0; }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; margin-bottom: 6px; font-size: 0.88rem; color: var(--muted); }
+    .form-group input, .form-group select { width: 100%; }
+    .detail-box {
+      background: var(--surface-2); padding: 12px; border-radius: 8px;
+      border: 1px solid var(--border); font-size: 0.88rem; margin-bottom: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="demo-banner">
+    <div>
+      <span class="badge-demo">بيانات تجريبية (Demo Data)</span>
+      معاينة حية لطبقة المراقبة والفحص الوقائي فوق Odoo — دون تغيير نظام العميل.
+    </div>
+    <button class="btn-primary btn-sm" onclick="openTrialModal()">اطلب وصولاً تجريبياً محدوداً</button>
+  </div>
+
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>ZATCA Control Tower <span style="color: var(--primary);">for Odoo</span></h1>
+        <p>منع أخطاء الفوترة الإلكترونية قبل الإرسال، اكتشاف الأعطال فوراً، وإدارتها حتى الإغلاق.</p>
+      </div>
+      <div class="controls">
+        <label style="font-size: 0.85rem; color: var(--muted);">وضع الشريك (العميل):</label>
+        <select id="clientSelect" onchange="renderDashboard()">
+          <option value="all">جميع العملاء المُدارين (3 شركات)</option>
+          <option value="alriyadh">شركة الرياض للتوريدات الصناعية</option>
+          <option value="jeddah">مجموعة جدة للخدمات اللوجستية</option>
+          <option value="dammam">مؤسسة الدمام للمقاولات والصيانة</option>
+        </select>
+        <button class="btn-primary" onclick="openTrialModal()">طلب تجربة للشريك</button>
+      </div>
+    </header>
+
+    <!-- KPI Cards -->
+    <div class="kpi-grid">
+      <div class="card">
+        <div class="kpi-title">مؤشر سلامة الفوترة العام</div>
+        <div class="kpi-value text-success" id="kpiHealth">94.8%</div>
+        <div class="kpi-sub">من إجمالي 1,420 فاتورة مفحوصة هذا الأسبوع</div>
+      </div>
+      <div class="card">
+        <div class="kpi-title">فواتير مرفوضة أو معلّقة</div>
+        <div class="kpi-value text-danger" id="kpiRejected">5</div>
+        <div class="kpi-sub">تتطلب معالجة ضمن المهلة النظامية</div>
+      </div>
+      <div class="card">
+        <div class="kpi-title">تم منعها بالفحص الوقائي (قبل الإرسال)</div>
+        <div class="kpi-value text-warning" id="kpiPrevented">14</div>
+        <div class="kpi-sub">اكتُشفت أخطاء بيانات قبل الإرسال لـ ZATCA</div>
+      </div>
+      <div class="card">
+        <div class="kpi-title">شهادات CSID قريبة الانتهاء</div>
+        <div class="kpi-value text-warning" id="kpiCerts">2</div>
+        <div class="kpi-sub">تنتهي خلال أقل من 20 يوماً</div>
+      </div>
+    </div>
+
+    <!-- Main Grid -->
+    <div class="main-grid">
+      <!-- Incident & Error Center -->
+      <div class="card">
+        <div class="section-header">
+          <h2>مركز معالجة الأخطاء والفحص الوقائي (حالات العمل)</h2>
+          <select id="statusFilter" onchange="renderDashboard()">
+            <option value="all">كل الحالات</option>
+            <option value="جديدة">جديدة</option>
+            <option value="قيد المعالجة">قيد المعالجة</option>
+            <option value="تم الإصلاح">تم الإصلاح</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>المرجع</th>
+                <th>الشركة / الفرع</th>
+                <th>نوع التنبيه والقاعدة</th>
+                <th>المسؤول</th>
+                <th>الحالة</th>
+                <th>إجراء</th>
+              </tr>
+            </thead>
+            <tbody id="incidentsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Certificates & Audit Log -->
+      <div>
+        <div class="card" style="margin-bottom: 20px;">
+          <div class="section-header">
+            <h2>مركز شهادات الربط (CSID)</h2>
+          </div>
+          <div id="certsContainer"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-header">
+            <h2>سجل التدقيق الأخير (Audit Log)</h2>
+          </div>
+          <div id="auditContainer" style="font-size: 0.85rem; color: var(--muted);"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Incident Detail Modal -->
+  <div class="modal-backdrop" id="incidentModal">
+    <div class="modal">
+      <h3 id="modalTitle">تفاصيل حالة الفاتورة</h3>
+      <div class="detail-box" id="modalDetails"></div>
+      <div class="form-group">
+        <label>تحديث حالة المعالجة (محاكاة سير العمل):</label>
+        <select id="modalStatusSelect">
+          <option value="جديدة">جديدة</option>
+          <option value="قيد المعالجة">قيد المعالجة</option>
+          <option value="تم الإصلاح">تم الإصلاح (إعادة الفحص جاهزة)</option>
+        </select>
+      </div>
+      <div style="display: flex; gap: 10px; justify-content: flex-end;">
+        <button class="btn-sm" onclick="closeModal('incidentModal')">إغلاق</button>
+        <button class="btn-primary btn-sm" onclick="saveIncidentStatus()">حفظ وتوثيق في السجل</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Trial Request Modal -->
+  <div class="modal-backdrop" id="trialModal">
+    <div class="modal">
+      <h3>طلب وصول تجريبي محدود</h3>
+      <p style="color: var(--muted); font-size: 0.9rem;">
+        اترك بياناتك وسنتواصل معك لتفعيل نسخة معاينة مخصصة لفريق الدعم لديك.
+      </p>
+      <form onsubmit="submitTrial(event)">
+        <div class="form-group">
+          <label>اسم شركة التنفيذ / المؤسسة</label>
+          <input type="text" id="companyInput" required placeholder="مثال: حلول الأعمال التقنية" />
+        </div>
+        <div class="form-group">
+          <label>البريد الإلكتروني الرسمي</label>
+          <input type="email" id="emailInput" required placeholder="name@company.com" />
+        </div>
+        <div class="form-group">
+          <label>إصدار Odoo الأساسي لديكم</label>
+          <select id="odooVersionInput">
+            <option value="Odoo 17 / 18">Odoo 17 / 18</option>
+            <option value="Odoo 16">Odoo 16</option>
+            <option value="متعدد الإصدارات">متعدد الإصدارات</option>
+          </select>
+        </div>
+        <div id="trialSuccessMsg" style="display:none; color: var(--success); margin-bottom: 12px; font-weight: 600;">
+          تم استلام طلبك بنجاح! سنرسل لك تفاصيل الوصول التجريبي قريباً.
+        </div>
+        <div style="display: flex; gap: 10px; justify-content: flex-end;">
+          <button type="button" class="btn-sm" onclick="closeModal('trialModal')">إلغاء</button>
+          <button type="submit" class="btn-primary btn-sm">إرسال الطلب</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const incidents = [
+      {
+        id: "INV-2026-1048",
+        client: "alriyadh",
+        clientName: "الرياض للتوريدات - الفرع الرئيسي",
+        stage: "فحص وقائي (مُنع قبل الإرسال)",
+        rule: "SA-ZATCA-002",
+        reason: "الرقم الضريبي للمشتري (B2B) غير مكتمل (14 خانة بدلاً من 15)",
+        fix: "تحديث حقل الرقم الضريبي في بطاقة العميل داخل Odoo ثم إعادة الفحص.",
+        owner: "فريق المبيعات",
+        severity: "danger",
+        status: "جديدة"
+      },
+      {
+        id: "INV-2026-1052",
+        client: "jeddah",
+        clientName: "مجموعة جدة - مستودع الخمرة",
+        stage: "مرفوضة من ZATCA",
+        rule: "SA-ZATCA-014",
+        reason: "فرق تقريب في ضريبة القيمة المضافة بين أسطر الفاتورة والإجمالي (0.02 SAR)",
+        fix: "مراجعة إعداد تقريب الضريبة لكل سطر وإعادة الإرسال.",
+        owner: "المحاسبة",
+        severity: "danger",
+        status: "قيد المعالجة"
+      },
+      {
+        id: "POS-2026-8891",
+        client: "alriyadh",
+        clientName: "الرياض للتوريدات - نقطة بيع 3",
+        stage: "معلّقة في طابور الإبلاغ",
+        rule: "SA-ZATCA-019",
+        reason: "انقطاع مؤقت في الاتصال؛ متبقي 5 ساعات على مهلة الـ 24 ساعة للفاتورة المبسطة",
+        fix: "التحقق من اتصال الخادم وإعادة جدولة الإرسال فوراً.",
+        owner: "الدعم التقني (الشريك)",
+        severity: "warning",
+        status: "جديدة"
+      },
+      {
+        id: "INV-2026-0994",
+        client: "dammam",
+        clientName: "مؤسسة الدمام - فرع الخبر",
+        stage: "فحص وقائي (مُنع قبل الإرسال)",
+        rule: "SA-ZATCA-007",
+        reason: "الرمز البريدي وعنوان الحي ناقصان في فاتورة ضريبية قياسية",
+        fix: "إكمال العنوان الوطني للعميل في Odoo.",
+        owner: "فريق الفوترة",
+        severity: "warning",
+        status: "تم الإصلاح"
+      }
+    ];
+
+    const certs = [
+      { client: "alriyadh", name: "شهادة CSID - الرياض الرئيسي", daysLeft: 11, status: "تنتهي قريباً", level: "warning" },
+      { client: "jeddah", name: "شهادة CSID - جدة اللوجستية", daysLeft: 18, status: "تنتهي قريباً", level: "warning" },
+      { client: "dammam", name: "شهادة CSID - الدمام للمقاولات", daysLeft: 194, status: "نشطة وسليمة", level: "success" }
+    ];
+
+    const audits = [
+      "11:42 ص — فحص وقائي منع إرسال INV-2026-1048 (قاعدة SA-ZATCA-002).",
+      "10:15 ص — المحاسب سارة حدّثت حالة INV-2026-1052 إلى (قيد المعالجة).",
+      "أمس — إرسال تنبيه انتهاء شهادة CSID لفرع الرياض (متبقي 11 يوماً)."
+    ];
+
+    let activeIncidentId = null;
+
+    function renderDashboard() {
+      const clientFilter = document.getElementById("clientSelect").value;
+      const statusFilter = document.getElementById("statusFilter").value;
+
+      const filtered = incidents.filter(item => {
+        const matchClient = clientFilter === "all" || item.client === clientFilter;
+        const matchStatus = statusFilter === "all" || item.status === statusFilter;
+        return matchClient && matchStatus;
+      });
+
+      const tbody = document.getElementById("incidentsBody");
+      tbody.innerHTML = filtered.map(item => `
+        <tr>
+          <td><strong>${item.id}</strong><br><span style="font-size:0.78rem;color:var(--muted)">${item.stage}</span></td>
+          <td>${item.clientName}</td>
+          <td>
+            <span class="pill pill-${item.severity}">${item.rule}</span>
+            <div style="margin-top:4px;font-size:0.85rem;">${item.reason}</div>
+          </td>
+          <td>${item.owner}</td>
+          <td><span class="pill ${item.status === 'تم الإصلاح' ? 'pill-success' : 'pill-info'}">${item.status}</span></td>
+          <td><button class="btn-sm" onclick="openIncidentModal('${item.id}')">معالجة</button></td>
+        </tr>
+      `).join("");
+
+      const filteredCerts = certs.filter(c => clientFilter === "all" || c.client === clientFilter);
+      document.getElementById("certsContainer").innerHTML = filteredCerts.map(c => `
+        <div class="cert-item">
+          <div class="cert-top">
+            <span>${c.name}</span>
+            <span class="pill pill-${c.level}">${c.daysLeft} يوم</span>
+          </div>
+          <div class="cert-meta">الحالة: ${c.status} — آخر اتصال ناجح: قبل 4 دقائق</div>
+        </div>
+      `).join("");
+
+      document.getElementById("auditContainer").innerHTML = audits.map(a => `<div style="padding:6px 0;border-bottom:1px solid var(--border);">${a}</div>`).join("");
+    }
+
+    function openIncidentModal(id) {
+      const item = incidents.find(i => i.id === id);
+      if (!item) return;
+      activeIncidentId = id;
+      document.getElementById("modalTitle").innerText = `معالجة الحالة: ${item.id}`;
+      document.getElementById("modalDetails").innerHTML = `
+        <p style="margin:0 0 6px;"><strong>الشركة:</strong> ${item.clientName}</p>
+        <p style="margin:0 0 6px;"><strong>القاعدة (${item.rule}):</strong> ${item.reason}</p>
+        <p style="margin:0 0 6px;"><strong>المسؤول:</strong> ${item.owner}</p>
+        <p style="margin:0;"><strong>الإجراء المقترح:</strong> ${item.fix}</p>
+      `;
+      document.getElementById("modalStatusSelect").value = item.status;
+      document.getElementById("incidentModal").classList.add("open");
+    }
+
+    function saveIncidentStatus() {
+      const item = incidents.find(i => i.id === activeIncidentId);
+      const newStatus = document.getElementById("modalStatusSelect").value;
+      if (item) {
+        item.status = newStatus;
+        audits.unshift(`الآن — تحديث حالة ${item.id} إلى (${newStatus}) في سجل التدقيق.`);
+        renderDashboard();
+      }
+      closeModal("incidentModal");
+    }
+
+    function openTrialModal() {
+      document.getElementById("trialSuccessMsg").style.display = "none";
+      document.getElementById("trialModal").classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    async function submitTrial(e) {
+  e.preventDefault();
+  const payload = {
+    company: document.getElementById("companyInput").value,
+    email: document.getElementById("emailInput").value,
+    odoo_version: document.getElementById("odooVersionInput").value,
+    source: "interactive-demo",
+    submitted_at: new Date().toISOString()
+  };
+
+  const webhookUrl = "http://localhost:5678/webhook/zatca-trial-request";
+
+  try {
+    await fetch(webhookUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+  } catch (err) {
+    console.warn("Webhook unreachable:", err);
+  }
+
+  document.getElementById("trialSuccessMsg").style.display = "block";
+  setTimeout(() => closeModal("trialModal"), 1800);
+}
+
+    renderDashboard();
+  </script>
+
+<!-- Live sa-zatca Validator Modal -->
+<div id="liveValidateModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:9999;align-items:center;justify-content:center;">
+  <div style="background:#111827;color:#f9fafb;padding:20px;border-radius:12px;width:92%;max-width:560px;border:1px solid #374151;text-align:right;">
+    <h3 style="margin-top:0;">فحص فاتورة حي عبر محرك sa-zatca</h3>
+    <textarea id="liveInvoiceJson" rows="9" style="width:100%;background:#030712;color:#e5e7eb;border:1px solid #4b5563;border-radius:8px;padding:10px;font-family:monospace;direction:ltr;">{
+  "external_invoice_ref": "INV-2026-3001",
+  "invoice_type": "standard",
+  "vat_amount": 150.00,
+  "lines": [{"vat_amount": 75.01}, {"vat_amount": 75.01}],
+  "country_specific_data": {
+    "seller_vat_number": "310123456700003",
+    "seller_address": {
+      "city": "الرياض",
+      "postal_code": "12211",
+      "street": "طريق الملك فهد",
+      "building_number": "2841"
+    }
+  }
+}</textarea>
+    <div style="display:flex;gap:10px;margin-top:12px;justify-content:flex-start;">
+      <button type="button" onclick="runLiveValidation()" style="background:#2563eb;color:#fff;border:none;padding:8px 16px;border-radius:8px;cursor:pointer;">تشغيل الفحص</button>
+      <button type="button" onclick="closeLiveValidateModal()" style="background:#374151;color:#fff;border:none;padding:8px 14px;border-radius:8px;cursor:pointer;">إغلاق</button>
+    </div>
+    <pre id="liveValidationResult" style="margin-top:14px;background:#030712;color:#93c5fd;padding:12px;border-radius:8px;max-height:220px;overflow:auto;direction:ltr;font-size:12px;">جاهز للفحص...</pre>
+  </div>
+</div>
+
+<button type="button" onclick="openLiveValidateModal()" style="position:fixed;bottom:18px;left:18px;z-index:9998;background:#0f766e;color:#fff;border:none;padding:10px 16px;border-radius:10px;cursor:pointer;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,0.35);">
+  فحص فاتورة حي (sa-zatca)
+</button>
+
+<script>
+function openLiveValidateModal() {
+  document.getElementById("liveValidateModal").style.display = "flex";
+}
+function closeLiveValidateModal() {
+  document.getElementById("liveValidateModal").style.display = "none";
+}
+async function runLiveValidation() {
+  const resultEl = document.getElementById("liveValidationResult");
+  resultEl.textContent = "جاري الفحص عبر sa_zatca...";
+  try {
+    const bodyData = JSON.parse(document.getElementById("liveInvoiceJson").value);
+    const res = await fetch("http://localhost:8000/validate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(bodyData)
+    });
+    const data = await res.json();
+    resultEl.textContent = JSON.stringify(data, null, 2);
+  } catch (err) {
+    resultEl.textContent = "تعذر الاتصال بمحرك الفحص (تأكد من تشغيل api/server.py على المنفذ 8000):\n" + err;
+  }
+}
+</script>
+
+<script src="patches.js"></script>
+</body>
+</html>
